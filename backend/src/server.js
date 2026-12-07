@@ -1,6 +1,7 @@
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
+import connectDatabase from "./config/database.js";
 import pasosRoutes from "./routes/pasosRoutes.js";
 import administradorRoutes from "./routes/administrador_routes.js";
 import loginRoutes from "./routes/login_routes.js";
@@ -8,9 +9,18 @@ import loginRoutes from "./routes/login_routes.js";
 dotenv.config();
 const app = express();
 
-app.use(cors({ origin: process.env.FRONTEND_URL || "http://localhost:5173" }));
+app.use(cors({ origin: process.env.FRONTEND_URL || "*" }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+app.use(async (req, res, next) => {
+    try {
+        await connectDatabase();
+        next();
+    } catch (error) {
+        res.status(500).json({ msg: "Error de conexión con la base de datos", detalle: error.message });
+    }
+});
 
 app.set("port", process.env.PORT || 3000);
 
