@@ -3,8 +3,13 @@ import nodemailer from "nodemailer";
 
 const registro = async (req, res) => {
     try {
-    const { email, password } = req.body || {};
-    if (typeof email !== "string" || !email.trim() || typeof password !== "string" || password.length < 8 || !req.body.nombre?.trim() || !req.body.apellido?.trim()) {
+    const { email, password, nombre, apellido } = req.body || {};
+    if (
+        typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+        typeof password !== "string" || password.length < 8 ||
+        typeof nombre !== "string" || !nombre.trim() ||
+        typeof apellido !== "string" || !apellido.trim()
+    ) {
         return res.status(400).json({ msg: "Lo sentimos, debes llenar todos los campos" });
     }
     const emailNormalizado = email.trim().toLowerCase();
@@ -14,8 +19,8 @@ const registro = async (req, res) => {
     }
 
     const nuevoAdmin = new Administrador({
-        nombre: req.body.nombre,
-        apellido: req.body.apellido,
+        nombre: nombre.trim(),
+        apellido: apellido.trim(),
         direccion: req.body.direccion,
         celular: req.body.celular,
         email: emailNormalizado,
@@ -72,13 +77,22 @@ const actualizarAdministrador = async (req, res) => {
     if (String(req.admin._id) !== req.params.id) {
         return res.status(403).json({ msg: "Solo puedes actualizar tu propio perfil" });
     }
-    const camposPermitidos = ["nombre", "apellido", "direccion", "celular"];
+    const camposPermitidos = ["nombre", "apellido", "direccion", "celular", "email"];
     const cambios = Object.fromEntries(Object.entries(req.body || {}).filter(([campo]) => camposPermitidos.includes(campo)));
     if (!Object.keys(cambios).length) return res.status(400).json({ msg: "No se recibieron datos válidos para actualizar" });
     if (Object.values(cambios).some((valor) => typeof valor !== "string" || !valor.trim())) {
         return res.status(400).json({ msg: "Los datos del perfil no pueden estar vacíos" });
     }
+    if (cambios.email) {
+        cambios.email = cambios.email.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cambios.email)) {
+            return res.status(400).json({ msg: "Ingresa un correo electrónico válido" });
+        }
+    }
     try {
+        if (cambios.email && await Administrador.exists({ email: cambios.email, _id: { $ne: req.admin._id } })) {
+            return res.status(409).json({ msg: "El correo ya pertenece a otro administrador" });
+        }
         const administrador = await Administrador.findByIdAndUpdate(
             req.admin._id,
             Object.fromEntries(Object.entries(cambios).map(([campo, valor]) => [campo, valor.trim()])),
@@ -86,6 +100,8 @@ const actualizarAdministrador = async (req, res) => {
         );
         return res.status(200).json({ msg: "Perfil actualizado correctamente", administrador });
     } catch (error) {
+        if (error.code === 11000) return res.status(409).json({ msg: "El correo ya pertenece a otro administrador" });
+        if (error.name === "ValidationError") return res.status(400).json({ msg: "Los datos del perfil no son válidos" });
         console.error("Error al actualizar perfil:", error);
         return res.status(500).json({ msg: "No se pudo actualizar el perfil" });
     }

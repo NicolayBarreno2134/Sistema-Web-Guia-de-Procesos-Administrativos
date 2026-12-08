@@ -9,7 +9,7 @@ const Inicio = ({ inDashboard = false }) => {
 
     const abrirProceso = (event) => {
         event.preventDefault();
-        if (procesoId.trim()) navigate(`/dashboard/procesos/${procesoId.trim()}/pasos`);
+        if (procesoId.trim()) navigate(`/procesos/${procesoId.trim()}/pasos`);
     };
 
     return (

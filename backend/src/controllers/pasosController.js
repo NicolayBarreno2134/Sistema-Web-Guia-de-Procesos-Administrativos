@@ -57,3 +57,18 @@ export const actualizarPaso = async (req, res) => {
         return res.status(500).json({ msg: "No se pudo actualizar el paso" });
     }
 };
+
+export const eliminarPaso = async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+        return res.status(400).json({ msg: "El identificador del paso no es válido" });
+    }
+    try {
+        const paso = await Paso.findByIdAndDelete(req.params.id);
+        if (!paso) return res.status(404).json({ msg: "No se encontró el paso" });
+        await Paso.updateMany({ dependencias: paso._id }, { $pull: { dependencias: paso._id } });
+        return res.status(200).json({ msg: "Paso eliminado correctamente" });
+    } catch (error) {
+        console.error("Error al eliminar paso:", error);
+        return res.status(500).json({ msg: "No se pudo eliminar el paso" });
+    }
+};

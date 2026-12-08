@@ -34,11 +34,7 @@ function App() {
                             <Route path="procesos/:procesoId/pasos" element={<VisualizadorPasos inDashboard />} />
                         </Route>
                     </Route>
-                    <Route element={<ProtectedRoute />}>
-                        <Route path="/procesos/:procesoId/pasos" element={<Dashboard />}>
-                            <Route index element={<VisualizadorPasos inDashboard />} />
-                        </Route>
-                    </Route>
+                    <Route path="/procesos/:procesoId/pasos" element={<VisualizadorPasos />} />
                     <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
             </BrowserRouter>

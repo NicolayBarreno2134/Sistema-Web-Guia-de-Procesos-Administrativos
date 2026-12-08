@@ -9,7 +9,12 @@ import loginRoutes from "./routes/login_routes.js";
 dotenv.config();
 const app = express();
 
-app.use(cors({ origin: process.env.FRONTEND_URL || "*" }));
+const allowedOrigins = [
+    process.env.FRONTEND_URL,
+    "https://sistema-web-guia-de-procesos-admini-sepia.vercel.app",
+    "http://localhost:5173"
+].filter(Boolean);
+app.use(cors({ origin: (origin, callback) => callback(null, !origin || allowedOrigins.includes(origin)) }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

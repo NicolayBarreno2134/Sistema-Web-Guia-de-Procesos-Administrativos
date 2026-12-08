@@ -7,7 +7,7 @@ const router = Router();
 router.post("/registro", registro);
 router.get("/confirmar/:token", confirmEmail);
 router.get("/perfil", verificarAutenticacion, perfil);
-router.put("/administrador/:id", verificarAutenticacion, actualizarAdministrador);
 router.put("/administrador/actualizarpassword", verificarAutenticacion, actualizarPassword);
+router.put("/administrador/:id", verificarAutenticacion, actualizarAdministrador);
 
 export default router;

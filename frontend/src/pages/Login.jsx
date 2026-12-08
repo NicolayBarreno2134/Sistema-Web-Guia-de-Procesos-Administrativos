@@ -3,6 +3,7 @@ import { MdVisibility, MdVisibilityOff } from "react-icons/md";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useFetch } from "../hooks/useFetch";
 import { guardarSesion } from "../services/storeAuth";
+import { guardarPerfil } from "../services/storeProfile";
 
 export const Login = () => {
     const [showPassword, setShowPassword] = useState(false);
@@ -24,6 +25,7 @@ export const Login = () => {
         const respuesta = await fetchDataBackend("/login", form, "POST");
         if (respuesta?.token) {
             guardarSesion(respuesta.token, respuesta.admin);
+            guardarPerfil(respuesta.admin);
             navigate(location.state?.from || "/dashboard", { replace: true });
         }
     };
