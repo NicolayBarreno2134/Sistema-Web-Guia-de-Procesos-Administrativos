@@ -53,7 +53,8 @@ const solicitarRecuperacion = async (req, res) => {
     const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
     if (!email) return res.status(400).json({ msg: "Debes ingresar un correo electrónico" });
     const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM } = process.env;
-    if (!SMTP_HOST || !SMTP_PORT || !SMTP_USER || !SMTP_PASSWORD || !SMTP_FROM) {
+    const smtpConfigurado = SMTP_HOST && SMTP_PORT && SMTP_USER && SMTP_PASSWORD && SMTP_FROM;
+    if (!smtpConfigurado && process.env.NODE_ENV === "production") {
         return res.status(503).json({ msg: "La recuperación por correo no está configurada en este servidor" });
     }
     try {
@@ -61,23 +62,30 @@ const solicitarRecuperacion = async (req, res) => {
         const msg = "Si el correo está registrado, recibirás instrucciones para recuperar tu contraseña";
         if (!administrador) return res.status(200).json({ msg });
 
-        const token = randomBytes(32).toString("hex");
+        const token = randomBytes(20).toString("hex");
         administrador.passwordResetToken = createHash("sha256").update(token).digest("hex");
         administrador.passwordResetExpires = new Date(Date.now() + 15 * 60 * 1000);
         await administrador.save();
 
         const frontendUrl = (process.env.FRONTEND_URL || "http://localhost:5173").replace(/\/$/, "");
         const enlace = `${frontendUrl}/reset/${token}`;
-        const transporter = nodemailer.createTransport({
-            host: SMTP_HOST, port: Number(SMTP_PORT), secure: Number(SMTP_PORT) === 465,
-            auth: { user: SMTP_USER, pass: SMTP_PASSWORD }
+        if (smtpConfigurado) {
+            const transporter = nodemailer.createTransport({
+                host: SMTP_HOST, port: Number(SMTP_PORT), secure: Number(SMTP_PORT) === 465,
+                auth: { user: SMTP_USER, pass: SMTP_PASSWORD }
+            });
+            await transporter.sendMail({
+                from: SMTP_FROM, to: administrador.email, subject: "Recuperación de contraseña",
+                text: `Abre este enlace para cambiar tu contraseña (válido por 15 minutos): ${enlace}`,
+                html: `<p>Solicitaste cambiar tu contraseña.</p><p><a href="${enlace}">Restablecer contraseña</a></p><p>El enlace vence en 15 minutos.</p>`
+            });
+            return res.status(200).json({ msg });
+        }
+
+        return res.status(200).json({
+            msg: "Modo desarrollo: abre el enlace local para restablecer tu contraseña",
+            resetUrl: enlace
         });
-        await transporter.sendMail({
-            from: SMTP_FROM, to: administrador.email, subject: "Recuperación de contraseña",
-            text: `Abre este enlace para cambiar tu contraseña (válido por 15 minutos): ${enlace}`,
-            html: `<p>Solicitaste cambiar tu contraseña.</p><p><a href="${enlace}">Restablecer contraseña</a></p><p>El enlace vence en 15 minutos.</p>`
-        });
-        return res.status(200).json({ msg });
     } catch (error) {
         console.error("Error al solicitar recuperación:", error.message);
         return res.status(500).json({ msg: "No se pudo enviar el correo de recuperación" });

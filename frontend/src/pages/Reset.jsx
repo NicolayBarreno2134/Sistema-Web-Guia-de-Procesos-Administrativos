@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { toast } from "react-toastify";
 import api from "../services/api";
 
 const Reset = () => {
@@ -12,7 +13,7 @@ const Reset = () => {
         event.preventDefault(); setError("");
         if (password !== confirmar) { setError("Las contraseñas no coinciden"); return; }
         setLoading(true);
-        try { const { data } = await api.post(`/nuevo-password/${token}`, { password }); setMessage(data.msg); setTimeout(() => navigate("/login", { replace: true }), 1500); }
+        try { const { data } = await api.post(`/nuevo-password/${token}`, { password }); setMessage(data.msg); toast.success(data.msg); setTimeout(() => navigate("/login", { replace: true }), 3000); }
         catch (e) { setError(e.response?.data?.msg || "No se pudo cambiar la contraseña"); }
         finally { setLoading(false); }
     };

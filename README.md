@@ -82,7 +82,9 @@ frontend/
 
    | Variable | Descripción |
    |----------|-------------|
-   | `VITE_API_URL` | URL base de la API, por ejemplo `http://localhost:3000/api` |
+   | `VITE_BACKEND_URL` | URL base de la API, por ejemplo `http://localhost:3000/api` |
+
+   El frontend también reconoce `VITE_API_URL` como alias heredado. Si ambas variables están definidas, se usa `VITE_BACKEND_URL`.
 
 3. Ejecuta la aplicación:
 

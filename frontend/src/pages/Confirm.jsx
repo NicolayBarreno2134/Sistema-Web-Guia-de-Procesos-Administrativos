@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useFetch } from "../hooks/useFetch";
 
@@ -6,17 +6,22 @@ export const Confirm = () => {
     const { token } = useParams();
     const { fetchDataBackend } = useFetch();
     const [confirmado, setConfirmado] = useState(false);
+    const tokenSolicitado = useRef(null);
 
     useEffect(() => {
+        if (!token || tokenSolicitado.current === token) {
+            return;
+        }
+        tokenSolicitado.current = token;
+
         const verifyToken = async () => {
             const respuesta = await fetchDataBackend(`/confirmar/${token}`, null, "GET");
             if (respuesta) {
                 setConfirmado(true);
             }
         };
-        if (token) {
-            verifyToken();
-        }
+
+        verifyToken();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [token]);
 
