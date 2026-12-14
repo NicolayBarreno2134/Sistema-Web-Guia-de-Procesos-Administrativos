@@ -1,14 +1,31 @@
-const TOKEN_KEY = "token_admin";
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+
 const ADMIN_KEY = "datos_admin";
 
-export const guardarSesion = (token, admin) => {
-    localStorage.setItem(TOKEN_KEY, token);
+const storeAuth = create(
+    persist(
+        (set) => ({
+            token: null,
+            rol: null,
+            setToken: (token) => set({ token }),
+            setRol: (rol) => set({ rol }),
+            clearToken: () => set({ token: null, rol: null })
+        }),
+        { name: "auth-token" }
+    )
+);
+
+export default storeAuth;
+
+export const guardarSesion = (token, admin, rol) => {
+    const { setToken, setRol } = storeAuth.getState();
+    setToken(token);
+    setRol(rol ?? admin?.rol ?? null);
     localStorage.setItem(ADMIN_KEY, JSON.stringify(admin));
 };
 
-export const obtenerToken = () => {
-    return localStorage.getItem(TOKEN_KEY);
-};
+export const obtenerToken = () => storeAuth.getState().token;
 
 export const obtenerAdmin = () => {
     const datos = localStorage.getItem(ADMIN_KEY);
@@ -17,12 +34,10 @@ export const obtenerAdmin = () => {
     catch { localStorage.removeItem(ADMIN_KEY); return null; }
 };
 
-export const estaAutenticado = () => {
-    return Boolean(obtenerToken());
-};
+export const estaAutenticado = () => Boolean(storeAuth.getState().token);
 
 export const cerrarSesion = () => {
-    localStorage.removeItem(TOKEN_KEY);
+    storeAuth.getState().clearToken();
     localStorage.removeItem(ADMIN_KEY);
 };
 

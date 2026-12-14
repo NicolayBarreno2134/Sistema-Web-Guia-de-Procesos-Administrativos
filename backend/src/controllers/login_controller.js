@@ -32,7 +32,7 @@ const login = async (req, res) => {
     }
 
     const token = jwt.sign(
-        { id: adminBDD._id },
+        { id: adminBDD._id, rol: adminBDD.rol },
         process.env.JWT_SECRET,
         { expiresIn: process.env.JWT_EXPIRES_IN || "1d" }
     );
@@ -40,15 +40,16 @@ const login = async (req, res) => {
     return res.status(200).json({
         msg: "Inicio de sesión exitoso",
         token,
+        rol: adminBDD.rol,
         admin: {
             id: adminBDD._id,
             nombre: adminBDD.nombre,
             apellido: adminBDD.apellido,
-            email: adminBDD.email
+            email: adminBDD.email,
+            rol: adminBDD.rol
         }
     });
 };
-
 const solicitarRecuperacion = async (req, res) => {
     const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
     if (!email) return res.status(400).json({ msg: "Debes ingresar un correo electrónico" });

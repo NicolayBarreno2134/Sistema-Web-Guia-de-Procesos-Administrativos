@@ -1,10 +1,11 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import PropTypes from "prop-types";
-import { estaAutenticado } from "../services/storeAuth";
+import storeAuth from "../services/storeAuth";
 
 const ProtectedRoute = ({ children }) => {
     const location = useLocation();
-    return estaAutenticado()
+    const token = storeAuth((state) => state.token);
+    return token
         ? children || <Outlet />
         : <Navigate to="/login" replace state={{ from: location }} />;
 };

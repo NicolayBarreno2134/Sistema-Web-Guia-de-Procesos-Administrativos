@@ -9,6 +9,8 @@ const administradorSchema = new Schema({
     celular: { type: String, trim: true, default: null },
     email: { type: String, required: true, trim: true, lowercase: true, unique: true },
     password: { type: String, required: true },
+    rol: { type: String, default: "administrador" },
+    status: { type: Boolean, default: true },
     status: { type: Boolean, default: true },
     token: { type: String, default: null },
     confirmEmail: { type: Boolean, default: false },

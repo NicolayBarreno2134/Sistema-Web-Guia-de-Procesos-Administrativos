@@ -1,10 +1,14 @@
 import { Navigate, Outlet } from "react-router-dom";
 import PropTypes from "prop-types";
-import { estaAutenticado } from "../services/storeAuth";
+import storeAuth from "../services/storeAuth";
 
-const PublicRoute = ({ children }) => estaAutenticado()
-    ? <Navigate to="/dashboard" replace />
-    : children || <Outlet />;
+const PublicRoute = ({ children }) => {
+    const token = storeAuth((state) => state.token);
+
+    return token
+        ? <Navigate to="/dashboard" replace />
+        : children || <Outlet />;
+};
 
 export default PublicRoute;
 
