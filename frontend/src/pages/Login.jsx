@@ -2,7 +2,7 @@ import { useState } from "react";
 import { MdVisibility, MdVisibilityOff } from "react-icons/md";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useFetch } from "../hooks/useFetch";
-import { guardarSesion } from "../services/storeAuth";
+import storeAuth from "../services/storeAuth";
 import { guardarPerfil } from "../services/storeProfile";
 
 export const Login = () => {
@@ -24,7 +24,9 @@ export const Login = () => {
         e.preventDefault();
         const respuesta = await fetchDataBackend("/login", form, "POST");
         if (respuesta?.token) {
-            guardarSesion(respuesta.token, respuesta.admin);
+            const { setToken, setRol } = storeAuth.getState();
+            setToken(respuesta.token);
+            setRol(respuesta.rol);
             guardarPerfil(respuesta.admin);
             navigate(location.state?.from || "/dashboard", { replace: true });
         }
