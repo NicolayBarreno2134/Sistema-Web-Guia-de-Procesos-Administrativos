@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -12,8 +13,19 @@ import Dashboard from "./layout/Dashboard";
 import Profile from "./pages/Profile";
 import ProtectedRoute from "./components/ProtectedRoute";
 import PublicRoute from "./components/PublicRoute";
+import storeAuth from "./services/storeAuth";
+import storeProfile from "./services/storeProfile";
 
 function App() {
+    const token = storeAuth((state) => state.token);
+    const profile = storeProfile((state) => state.profile);
+    const cleanUser = storeProfile((state) => state.cleanUser);
+
+    useEffect(() => {
+        if (token) profile();
+        else cleanUser();
+    }, [token, profile, cleanUser]);
+
     return (
         <>
             <ToastContainer />

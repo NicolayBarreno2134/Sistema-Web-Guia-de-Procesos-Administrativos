@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import PropTypes from "prop-types";
+import storeProfile from "../../services/storeProfile";
 
-const FormProfile = ({ perfil, onSave, loading }) => {
+const FormProfile = ({ onSave, loading }) => {
+    const user = storeProfile((state) => state.user);
     const [form, setForm] = useState({ nombre: "", apellido: "", direccion: "", celular: "", email: "" });
     useEffect(() => {
-        if (perfil) setForm({ nombre: perfil.nombre || "", apellido: perfil.apellido || "", direccion: perfil.direccion || "", celular: perfil.celular || "", email: perfil.email || "" });
-    }, [perfil]);
+        if (user) setForm({ nombre: user.nombre || "", apellido: user.apellido || "", direccion: user.direccion || "", celular: user.celular || "", email: user.email || "" });
+    }, [user]);
     const cambiar = (event) => setForm((actual) => ({ ...actual, [event.target.name]: event.target.value }));
 
     return <form onSubmit={(event) => { event.preventDefault(); onSave(form); }} className="space-y-4">
@@ -19,7 +21,6 @@ const FormProfile = ({ perfil, onSave, loading }) => {
 export default FormProfile;
 
 FormProfile.propTypes = {
-    perfil: PropTypes.shape({ nombre: PropTypes.string, apellido: PropTypes.string, direccion: PropTypes.string, celular: PropTypes.string, email: PropTypes.string }).isRequired,
     onSave: PropTypes.func.isRequired,
     loading: PropTypes.bool.isRequired
 };
