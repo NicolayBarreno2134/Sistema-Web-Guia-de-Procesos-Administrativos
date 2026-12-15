@@ -3,9 +3,11 @@ import storeAuth, { obtenerAdmin } from "../services/storeAuth";
 
 const Dashboard = () => {
     const navigate = useNavigate();
-    const clearToken = storeAuth((state) => state.clearToken);
     const administrador = obtenerAdmin();
-    const salir = () => { clearToken(); navigate("/login", { replace: true }); };
+    const salir = () => {
+        storeAuth.getState().clearToken();
+        navigate("/login", { replace: true });
+    };
 
     return <div className="min-h-screen bg-slate-50">
         <nav aria-label="Navegación del panel" className="border-b border-slate-200 bg-white">
