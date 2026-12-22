@@ -11,6 +11,7 @@ import Forgot from "./pages/Forgot";
 import Reset from "./pages/Reset";
 import Dashboard from "./layout/Dashboard";
 import Profile from "./pages/Profile";
+import UsuariosRegistrados from "./pages/UsuariosRegistrados";
 import ProtectedRoute from "./components/ProtectedRoute";
 import PublicRoute from "./components/PublicRoute";
 import storeAuth from "./services/storeAuth";
@@ -43,6 +44,7 @@ function App() {
                         <Route path="/dashboard" element={<Dashboard />}>
                             <Route index element={<Inicio inDashboard />} />
                             <Route path="profile" element={<Profile />} />
+                            <Route path="usuarios" element={<UsuariosRegistrados />} />
                             <Route path="procesos/:procesoId/pasos" element={<VisualizadorPasos inDashboard />} />
                         </Route>
                     </Route>
