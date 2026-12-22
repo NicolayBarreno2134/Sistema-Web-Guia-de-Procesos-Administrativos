@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import api from "../services/api";
+import FormUsuario from "../components/usuarios/FormUsuario";
 
 const AvatarUsuario = ({ usuario, destacado = false }) => {
     const [imagenFallida, setImagenFallida] = useState(false);
@@ -66,6 +67,10 @@ const UsuariosRegistrados = () => {
             <p className="text-sm font-semibold uppercase tracking-wider text-emerald-700">Panel de usuarios</p>
             <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">Usuarios registrados</h1>
             <p className="mt-2 text-slate-600">Consulta los registros y sus imágenes de perfil.</p>
+
+            <section className="mt-8">
+                <FormUsuario />
+            </section>
 
             {cargando && <p role="status" className="mt-8 text-slate-600">Cargando usuarios...</p>}
             {error && <div role="alert" className="mt-8 rounded-xl border border-red-200 bg-red-50 p-5 text-red-800">
