@@ -7,6 +7,7 @@ import connectDatabase from "./config/database.js";
 import pasosRoutes from "./routes/pasosRoutes.js";
 import administradorRoutes from "./routes/administrador_routes.js";
 import loginRoutes from "./routes/login_routes.js";
+import usuarioRoutes from "./routes/usuario_routes.js";
 
 dotenv.config();
 const app = express();
@@ -40,6 +41,7 @@ app.get("/", (req, res) => res.send("API Smart - Sistema Guía Administrativo"))
 app.use("/api/pasos", pasosRoutes);
 app.use("/api", administradorRoutes);
 app.use("/api", loginRoutes);
+app.use("/api/usuario", usuarioRoutes);
 
 app.use((req, res) => res.status(404).json({ msg: "Endpoint no encontrado - 404" }));
 
