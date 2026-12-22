@@ -1,6 +1,8 @@
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
+import { v2 as cloudinary } from "cloudinary";
+import fileUpload from "express-fileupload";
 import connectDatabase from "./config/database.js";
 import pasosRoutes from "./routes/pasosRoutes.js";
 import administradorRoutes from "./routes/administrador_routes.js";
@@ -9,14 +11,19 @@ import loginRoutes from "./routes/login_routes.js";
 dotenv.config();
 const app = express();
 
-const allowedOrigins = [
-    process.env.FRONTEND_URL,
-    "https://sistema-web-guia-de-procesos-admini-sepia.vercel.app",
-    "http://localhost:5173"
-].filter(Boolean);
-app.use(cors({ origin: (origin, callback) => callback(null, !origin || allowedOrigins.includes(origin)) }));
+cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET
+});
+
+app.use(cors({ origin: process.env.FRONTEND_URL || "*" }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(fileUpload({
+    useTempFiles: true,
+    tempFileDir: "/tmp"
+}));
 
 app.use(async (req, res, next) => {
     try {
