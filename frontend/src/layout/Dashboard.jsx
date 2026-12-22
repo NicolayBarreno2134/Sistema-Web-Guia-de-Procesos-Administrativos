@@ -16,6 +16,7 @@ const Dashboard = () => {
                     <Link to="/dashboard" className="mr-2 text-lg font-bold tracking-tight text-emerald-900">EPN <span className="font-medium text-slate-500">| Guías administrativas</span></Link>
                     <Link to="/dashboard">Inicio</Link>
                     <Link to="/dashboard/profile">Mi perfil</Link>
+                    <Link to="/dashboard/usuarios">Usuarios registrados</Link>
                 </div>
                 <div className="flex items-center gap-3 text-sm">
                     <span className="text-slate-600">{administrador?.nombre} {administrador?.apellido}</span>
